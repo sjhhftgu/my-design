@@ -41,7 +41,73 @@
   let layout=null,priority=[],budget=0,displayedLabel='',lastY=0,posterLive=true;
   const cache=new Map(),pending=new Map(),failed=new Map();
   let retryTimer=0,quietTimer=0,posterJob='',repaint=false,latency=30;
-  let velocity=0,lastMotion=0,moving=false;
+  let velocity=0,lastMotion=0,moving=false,quality='poster',actionsBlocked=null;
+  const proxyCache=new Map(),proxyJobs=new Map(),proxyFailures=new Map();
+  const proxyIndices=Array.from({length:75},(_,i)=>2*i).concat(149);
+  let proxyGeneration=0,proxyIdle=0,proxyRetry=0,proxyDraws=0,proxyPeak=0,proxyErrors=0,totalPeak=0;
+  const proxyDims=()=>aspect==='v'?[324,576]:[576,324];
+  const scrubbing=()=>lastMotion>0&&performance.now()-lastMotion<160;
+  function proxyBytes(){return (proxyCache.size+proxyJobs.size)*324*576*4*20}
+  function proxyClear(){
+    if(filmSetup.firstProxy){filmSetup.firstProxy.controller.abort();filmSetup.firstProxy=null}
+    proxyGeneration++;clearTimeout(proxyRetry);proxyRetry=0;clearTimeout(proxyIdle);proxyIdle=0;
+    for(const job of proxyJobs.values())job.abort();proxyJobs.clear();
+    for(const img of proxyCache.values())release(img);proxyCache.clear();proxyFailures.clear()
+  }
+  function proxyAllowed(){return !!(layout?.small&&inside&&!staticView&&context&&avifSupport===true&&!document.hidden&&!weak())}
+  function proxyChoice(i){
+    if(!layout?.small||staticView)return null;
+    let best=null;
+    for(const [sheet,img] of proxyCache){
+      for(let j=0;j<19;j++){
+        const index=proxyIndices[sheet*19+j];if(index===undefined)break;
+        const d=Math.abs(i-index);
+        if(!best||d<best.distance||(d===best.distance&&direction*(index-best.index)>0))best={img,index,j,distance:d}
+      }
+    }
+    return best
+  }
+  function proxyPump(){
+    if(!proxyAllowed()||navigator.onLine===false||(!p&&posterLive&&!poster.complete))return;
+    const nearestSlot=Math.min(75,Math.round(target/2)),chunk=Math.min(3,Math.floor(nearestSlot/19));
+    const order=[...new Set([chunk,0,Math.min(3,chunk+1),Math.max(0,chunk-1),1,2,3])];
+    const limit=proxyCache.size||chunk!==0?2:1;
+    for(const sheet of order){
+      if(proxyJobs.size>=limit)break;
+      const fail=proxyFailures.get(sheet);
+      if(proxyCache.has(sheet)||proxyJobs.has(sheet)||fail?.count>=2||fail?.due>performance.now())continue;
+      const controller=new AbortController(),version=proxyGeneration,tag=theme+'-'+aspect;
+      const [w,h]=proxyDims();proxyJobs.set(sheet,controller);proxyPeak=Math.max(proxyPeak,proxyBytes());totalPeak=Math.max(totalPeak,resident()+proxyBytes());
+      (async()=>{
+        const timer=setTimeout(()=>controller.abort(),12000);
+        try{
+          let blob=null;
+          const early=filmSetup.firstProxy;
+          if(sheet===0&&early?.tag===tag){
+            filmSetup.firstProxy=null;
+            const cancelEarly=()=>early.controller.abort();
+            controller.signal.addEventListener('abort',cancelEarly,{once:true});
+            try{blob=await early.promise}finally{controller.signal.removeEventListener('abort',cancelEarly)}
+          }
+          if(controller.signal.aborted)return;
+          if(!blob){
+            const response=await fetch('frames/proxy-v1/'+tag+'-'+sheet+'.webp',{signal:controller.signal,cache:'force-cache',priority:sheet===chunk?'high':'low'});
+            if(!response.ok)throw Error('proxy '+response.status);
+            blob=await response.blob();
+          }
+          const img=await decode(blob,controller.signal);
+          if(version!==proxyGeneration||controller.signal.aborted){release(img);return}
+          if(img.width!==w*4||img.height!==h*5){release(img);throw Error('proxy dimensions')}
+          proxyJobs.delete(sheet);proxyCache.set(sheet,img);proxyFailures.delete(sheet);schedule()
+        }catch(error){
+          if(version===proxyGeneration){proxyErrors++;const count=(proxyFailures.get(sheet)?.count||0)+1;proxyFailures.set(sheet,{count,due:performance.now()+500});clearTimeout(proxyRetry);proxyRetry=setTimeout(proxyPump,550)}
+        }finally{
+          clearTimeout(timer);if(proxyJobs.get(sheet)===controller)proxyJobs.delete(sheet);
+          if(version===proxyGeneration)proxyPump()
+        }
+      })()
+    }
+  }
   let posterFailed=poster.complete&&!poster.naturalWidth,posterAlarm=0,posterRetry=0,posterRetryCount=0,posterRetryKey='',bitmapDisabled=false,suspended=null;
   const measureLog={decode:[],draw:[],peakBytes:0,peakJobs:0,fetches:0,aborts:0,errors:0,closed:0,drawn:0};
   const record=(k,n)=>{const list=measureLog[k];list.push(+n.toFixed(3));if(list.length>500)list.shift()};
@@ -56,7 +122,7 @@
   }
   function sample(){
     measureLog.peakBytes=Math.max(measureLog.peakBytes,resident());
-    measureLog.peakJobs=Math.max(measureLog.peakJobs,pending.size)
+    measureLog.peakJobs=Math.max(measureLog.peakJobs,pending.size);totalPeak=Math.max(totalPeak,resident()+proxyBytes())
   }
   function room(n,requested=null){
     // A larger native raster fits fewer decoded neighbors. Never evict a more
@@ -73,7 +139,7 @@
   function touch(i){const a=cache.get(i);cache.delete(i);cache.set(i,a);return a.img}
   function cancel(job){if(!job.controller.signal.aborted){job.controller.abort();measureLog.aborts++}}
   function invalidate(){
-    epoch++;priority=[];failed.clear();clearTimeout(retryTimer);retryTimer=0;posterJob='';clearTimeout(posterRetry);posterRetry=0;posterRetryCount=0;posterRetryKey='';
+    proxyClear();epoch++;priority=[];failed.clear();clearTimeout(retryTimer);retryTimer=0;posterJob='';clearTimeout(posterRetry);posterRetry=0;posterRetryCount=0;posterRetryKey='';
     for(const job of pending.values())cancel(job);
     for(const key of cache.keys())drop(key)
   }
@@ -157,7 +223,7 @@
   }
   function isCurrent(){return current.index===target&&current.theme===theme&&current.aspect===aspect}
   // The initial frame is only current when a real poster has loaded (or its native load is still pending).
-  function readyCurrent(){return isCurrent()&&(!posterLive||!posterFailed||!!poster.naturalWidth)}
+  function readyCurrent(){return isCurrent()&&quality!=='proxy'&&(!posterLive||!posterFailed||!!poster.naturalWidth)}
   function armRetry(){
     clearTimeout(retryTimer);retryTimer=0;
     if(navigator.onLine===false)return;
@@ -167,6 +233,7 @@
   }
   function pump(){
     if(!context||navigator.onLine===false){armRetry();return}
+    if(scrubbing()&&proxyAllowed()&&proxyChoice(target)?.distance<=1){armRetry();return}
     const limit=layout?.small?2:3;
     for(const i of priority){
       if(pending.size>=limit)break;
@@ -223,9 +290,12 @@
       forcePaint=false
     }
     const active=moving&&performance.now()-lastMotion<155;
+    proxyPump();
+    const newBudget=(layout.small?(proxyCache.size?18:30):60)*1048576;
+    if(budget!==newBudget){budget=newBudget;room(0)}
     priority=[target];
     const add=i=>{if(i>=0&&i<frames.length&&!priority.includes(i))priority.push(i)};
-    if(!staticView&&inside&&p>0&&p<1){
+    if(!staticView&&inside&&p<1&&(p>0||layout.small)){
       // A slow connection cannot service 44 unique images/s. Look ahead by measured
       // request latency and let the existing transfers finish, rather than starving
       // the decoder by cancelling every time the requested scroll position changes.
@@ -233,9 +303,9 @@
       if(active&&lead>=3){
         const ahead=target+direction*lead;
         add(ahead);add(ahead+direction*Math.max(2,Math.round(lead/2)));
-        if(priority.length>1){const next=priority.splice(1,1)[0];priority.unshift(next)}
+        if(priority.length>1&&!layout.small){const next=priority.splice(1,1)[0];priority.unshift(next)}
       }
-      const offsets=layout.small?[1,-1,2,-2]:[1,-1,2,-2,3,-3,4,5,6];
+      const offsets=layout.small?(p===0?[1,2]:[1,-1,2,-2]):[1,-1,2,-2,3,-3,4,5,6];
       for(const offset of offsets)add(target+direction*offset)
       // Bound the priority window to the real decoded memory budget. Do not
       // cycle through more neighbors than can coexist in the cache.
@@ -248,22 +318,32 @@
     if(!active)for(const job of pending.values()){
       if(!priority.includes(job.i)&&Math.abs(job.i-target)>24){job.cancelled=true;cancel(job)}
     }
-    let paintIndex=cache.has(target)?target:null;
+    let paintIndex=cache.has(target)?target:null,proxy=null;
+    const candidate=proxyAllowed()&&(p>0||!posterLive)?proxyChoice(target):null;
+    // While the finger is moving, prefer a ready low-cost raster; on settle the native frame wins.
+    if(candidate&&(!readyCurrent()||scrubbing()&&current.index!==target)&&
+      (scrubbing()||paintIndex===null)&&
+      (candidate.distance<=1||candidate.distance<=12&&candidate.distance<Math.abs(current.index-target))){
+      proxy=candidate;paintIndex=candidate.index
+    }
     if(paintIndex===null&&active&&!failed.has(target)&&current.theme===theme&&current.aspect===aspect){
       const dir=Math.sign(target-current.index);
       const viable=[...cache.keys()].filter(i=>dir*(i-current.index)>0&&dir*(target-i)>=0&&Math.abs(i-target)<=20);
       if(viable.length)paintIndex=viable.reduce((a,b)=>Math.abs(a-target)<Math.abs(b-target)?a:b)
     }
-    if(paintIndex!==null&&(paintIndex!==current.index||current.theme!==theme||current.aspect!==aspect||repaint||(posterLive&&posterFailed&&!poster.naturalWidth))){
-      const img=touch(paintIndex);
+    const nextQuality=proxy?'proxy':'native';
+    if(paintIndex!==null&&(paintIndex!==current.index||current.theme!==theme||current.aspect!==aspect||quality!==nextQuality||repaint||(posterLive&&posterFailed&&!poster.naturalWidth))){
+      const img=proxy?proxy.img:touch(paintIndex);
       const start=performance.now();
       current={theme,aspect,index:paintIndex};
       compose();
-      const [width,height]=rasterSize(theme,aspect,paintIndex);
+      const [width,height]=proxy?proxyDims():rasterSize(theme,aspect,paintIndex);
       if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
       context.imageSmoothingEnabled=true;
       context.imageSmoothingQuality='high';
-      context.drawImage(img,0,0,width,height);
+      if(proxy){context.drawImage(img,(proxy.j%4)*width,Math.floor(proxy.j/4)*height,width,height,0,0,width,height);proxyDraws++}
+      else context.drawImage(img,0,0,width,height);
+      quality=nextQuality;
       if(posterLive){clearTimeout(posterAlarm);clearTimeout(posterRetry);poster.closest('picture').remove();posterLive=false;canvas.hidden=false}
       if(root.dataset.theme!==theme)window.commitOkoshkoTheme(theme);
       canvas.dataset.frame=frames[paintIndex];canvas.dataset.theme=theme;canvas.dataset.aspect=aspect;
@@ -309,17 +389,26 @@
     // On entry the rail comes in through the top of the original 16:9 frame.
     const entry=v?0:band(n,500,510,521,534);
     const top=(y*(1-macro)+(h-strip)*.5*macro-height*.5)*(1-entry);
-    art.style.width=width+'px';art.style.height=height+'px';
-    art.style.transform='translate3d('+left+'px,'+top+'px,0)';
+    // Fixed logical geometry on phones: zoom via compositor instead of changing box dimensions each frame.
+    if(layout.small){
+      const bw=v?810:1600,bh=v?1440:900;
+      art.style.width=bw+'px';art.style.height=bh+'px';art.style.transformOrigin='0 0';
+      art.style.transform='translate3d('+left+'px,'+top+'px,0) scale('+width/bw+','+height/bh+')';
+    }else{
+      art.style.width=width+'px';art.style.height=height+'px';art.style.transformOrigin='';
+      art.style.transform='translate3d('+left+'px,'+top+'px,0)';
+    }
     // Feather only the empty studio perimeter, never the detail in a close-up.
     const rim=(1-macro)*(1-entry)*3;
     const mask='linear-gradient(transparent,black '+rim+'%,black '+(100-rim)+'%,transparent),linear-gradient(90deg,transparent,black '+rim+'%,black '+(100-rim)+'%,transparent)';
     art.style.maskImage=mask;art.style.maskComposite='intersect';
     stage.style.setProperty('--intro',intro.toFixed(4));
-    actions.inert=intro<.25;
-    actions.querySelectorAll('a').forEach(el=>el.tabIndex=intro<.25?-1:0);
-    copy.style.pointerEvents=intro<.25?'none':'';
-    copy.querySelector('.hero-copy').style.pointerEvents=intro<.25?'none':'auto';
+    if(actionsBlocked!==(intro<.25)){
+      actionsBlocked=intro<.25;actions.inert=actionsBlocked;
+      actions.querySelectorAll('a').forEach(el=>el.tabIndex=actionsBlocked?-1:0);
+      copy.style.pointerEvents=actionsBlocked?'none':'';
+      copy.querySelector('.hero-copy').style.pointerEvents=actionsBlocked?'none':'auto';
+    }
     const phase=n<240?['Угловой разрез','Профиль и\nстеклопакет']:n<360?['Устройство окна','Стекло и\nпрофиль']:n<500?['Сборка','Соединение\nдеталей']:['На створках','Алюминиевые\nжалюзи'];
     if(displayedLabel!==phase[0]){
       displayedLabel=phase[0];caption.firstElementChild.textContent=phase[0];
@@ -344,6 +433,9 @@
     home.classList.toggle('static',staticView);
     const span=staticView?0:stable&&!oldStatic?old.span:filmSetup.travel();
     const h=Math.max(180,vh-nh-(staticView?bh:0));
+    // Browser toolbar events often repeat identical dimensions; avoid needless layout writes.
+    const measuredText=copy.offsetTop+copy.firstElementChild.offsetHeight;
+    if(old&&oldStatic===staticView&&v===aspect&&old.innerWidth===innerWidth&&old.screenHeight===vh&&old.start===bh&&old.h===h&&old.span===span&&old.w===stage.clientWidth&&old.textBottom===measuredText){dirty=false;return}
     home.style.setProperty('--film-height',(vh-nh)+'px');
     root.style.setProperty('--nav-height',nh+'px');
     root.style.setProperty('--bar',bh+'px');
@@ -351,7 +443,7 @@
     const w=stage.clientWidth;
     layout={small,w,h,innerWidth,screenHeight:vh,start:bh,barHeight:staticView?0:bh,span,
       textBottom:copy.offsetTop+copy.firstElementChild.offsetHeight};
-    budget=(small?30:60)*1048576;
+    budget=(small?(proxyCache.size?18:30):60)*1048576;
     if(old&&oldStatic!==staticView){
       const wasInHero=lastY<=old.start+old.span+old.h-1;
       if(staticView&&wasInHero){
@@ -391,6 +483,7 @@
     }
     const active=y<=span+start+h-1;
     if(active!==inside||forcePaint)document.body.classList.toggle('show-film',active);
+    if(active!==inside){clearTimeout(proxyIdle);proxyIdle=0;if(!active)proxyIdle=setTimeout(()=>{if(!inside)proxyClear()},20000)}
     inside=active;
     if(p!==before||forcePaint)progress.style.transform='scaleX('+p+')';
     if(inside||forcePaint||theme!==root.dataset.theme||!isCurrent())plan();
@@ -405,7 +498,7 @@
   window.okoshko={
     toggle,inStage:()=>inside,
     stats:()=>({p,span:layout?.span,start:layout?.start,frame:frames[current.index],target:frames[target],aspect:current.aspect,theme:current.theme,
-      wanted:theme,staticView,avifSupport,epoch,inFlight:pending.size,cache:cache.size,budget,residentBytes:resident(),...measureLog})
+      wanted:theme,staticView,avifSupport,epoch,inFlight:pending.size,cache:cache.size,budget:(layout?.small?30:60)*1048576,workingBudget:budget,residentBytes:resident(),quality,proxySheets:proxyCache.size,proxyInFlight:proxyJobs.size,proxyBytes:proxyBytes(),proxyPeak,proxyDraws,proxyErrors,totalResidentBytes:resident()+proxyBytes(),totalPeak,...measureLog})
   };
   addEventListener('scroll',schedule,{passive:true});
   addEventListener('resize',resize,{passive:true});
@@ -433,7 +526,7 @@
     const observer=new ResizeObserver(resize);
     for(const el of [nav,bar,copy.firstElementChild])observer.observe(el)
   }
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)resize()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)resize();else proxyClear()});
   poster.addEventListener('error',()=>{if(posterLive){posterFailed=true;schedule()}});
   poster.addEventListener('load',()=>{if(posterLive){posterFailed=false;posterRetryCount=0;clearTimeout(posterAlarm);schedule()}});
   if(!poster.naturalWidth)posterAlarm=setTimeout(()=>{if(posterLive&&!poster.naturalWidth){posterFailed=true;schedule()}},1500);
