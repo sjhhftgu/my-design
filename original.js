@@ -601,11 +601,11 @@
 
     const header = document.getElementById('header');
     const backTop = document.getElementById('backTop');
-    let scrollTicking = false;
+    let scrollTicking = false,lastScrolled=null,lastBackTop=null;
     function updateScrollUi() {
-      header.classList.toggle('scrolled', window.scrollY > 8);
-      backTop.tabIndex=window.scrollY > 650 ? 0 : -1;
-      backTop.classList.toggle('visible', window.scrollY > 650);
+      const scrolled=window.scrollY>8,showBack=window.scrollY>650;
+      if(scrolled!==lastScrolled){header.classList.toggle('scrolled',scrolled);lastScrolled=scrolled}
+      if(showBack!==lastBackTop){backTop.tabIndex=showBack?0:-1;backTop.classList.toggle('visible',showBack);lastBackTop=showBack}
       scrollTicking = false;
     }
     window.addEventListener('scroll', () => {
@@ -983,9 +983,9 @@
 
     /* Determine current navigation from the actual viewport, not just changed observer entries. */
     (function fixNavHighlight(){
-      const sections=[...document.querySelectorAll('main section[id]')],links=[...document.querySelectorAll('.nav a,.mobile-nav a')];let queued=false;
-      function setActive(id){for(const link of links){const on=link.hash==='#'+id;link.classList.toggle('active',on);if(on)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')}}
-      function update(){queued=false;const headerBottom=Math.max(0,header.getBoundingClientRect().bottom),line=Math.min(innerHeight-1,headerBottom+Math.max(20,(innerHeight-headerBottom)*.28));let id='';for(const sec of sections){const r=sec.getBoundingClientRect();if(r.top<=line&&r.bottom>line){id=sec.id;break}}setActive(id)}
+      const sections=[...document.querySelectorAll('main section[id]')],links=[...document.querySelectorAll('.nav a,.mobile-nav a')];let queued=false,lastActive=null;
+      function setActive(id){if(lastActive===id)return;lastActive=id;for(const link of links){const on=link.hash==='#'+id;link.classList.toggle('active',on);if(on)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')}}
+      function update(){queued=false;if(window.okoshko?.inTimeline()){setActive('home');return}const headerBottom=Math.max(0,header.getBoundingClientRect().bottom),line=Math.min(innerHeight-1,headerBottom+Math.max(20,(innerHeight-headerBottom)*.28));let id='';for(const sec of sections){const r=sec.getBoundingClientRect();if(r.top<=line&&r.bottom>line){id=sec.id;break}}setActive(id)}
       function schedule(){if(!queued){queued=true;requestAnimationFrame(update)}}
       addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});addEventListener('pageshow',schedule);update();
     })();

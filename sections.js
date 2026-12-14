@@ -46,7 +46,8 @@
     return qa('.motion-word-inner',el);
   }
 
-  qa('.section-title h2').forEach(splitWords);
+  const lazyTitles=new URLSearchParams(location.search).get('hq-main')!=='control'&&!reduce&&!!window.IntersectionObserver;
+  if(!lazyTitles)qa('.section-title h2').forEach(splitWords);
 
   if (reduce) {
     const loader=q('#studioLoader'); if(loader) loader.remove();
@@ -73,7 +74,7 @@
       titleObserver.unobserve(entry.target);
       const title=entry.target;
       const eyebrow=q('.eyebrow',title);
-      const words=qa('.motion-word-inner',title);
+      const words=lazyTitles?splitWords(q('h2',title)):qa('.motion-word-inner',title);
       const lead=q('.lead',title);
       const rule=q('.motion-title-line',title);
       if(rule) anim(rule,{scaleX:{from:0,to:1},duration:900,ease:'out(5)'});
@@ -89,6 +90,10 @@
     });
   },{threshold:mobile?.14:.24,rootMargin:'0px 0px -8% 0px'});
   qa('.section-title').forEach(el=>titleObserver.observe(el));
+  if(lazyTitles){
+    const prewarm=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){prewarm.unobserve(entry.target);splitWords(q('h2',entry.target))}},{rootMargin:'400px 0px'});
+    qa('.section-title').forEach(el=>prewarm.observe(el));
+  }
 
   function observeOnce(target,run,threshold=.13){
     if(!target) return;
@@ -256,7 +261,7 @@
       });
     }
   }
-  addEventListener('scroll',()=>{ if(!raf) raf=requestAnimationFrame(scrollMotion); },{passive:true});
+  if(!mobile)addEventListener('scroll',()=>{ if(!raf&&!window.okoshko?.heroVisible()) raf=requestAnimationFrame(scrollMotion); },{passive:true});
   addEventListener('resize',scrollMotion,{passive:true});
   scrollMotion();
 

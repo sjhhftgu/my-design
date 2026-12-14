@@ -288,14 +288,25 @@ function Renderer(canvas,asset,onSelect){
  function rotate(delta){yaw=clamp(yaw+delta,-.74,.74);draw()}
  let press=null;
  const handlers=new AbortController();const listen=(type,fn)=>canvas.addEventListener(type,fn,{signal:handlers.signal});
- listen('pointerdown',e=>{if(e.button!==0||press||e.isPrimary===false)return;press={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,drag:false};if(e.pointerType==='mouse')canvas.setPointerCapture?.(e.pointerId)});
- listen('pointermove',e=>{if(!press||press.id!==e.pointerId||e.pointerType!=='mouse')return;const delta=e.clientX-press.x;if(Math.abs(delta)>6){press.drag=true;yaw=clamp(press.yaw+delta*.007,-.74,.74);draw()}});
+ listen('pointerdown',e=>{if(e.button!==0||press||e.isPrimary===false)return;press={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,drag:false};if(e.pointerType==='mouse'||e.pointerType==='pen')canvas.setPointerCapture?.(e.pointerId)});
+ let dragFrame=0;
+ function dragDraw(){if(!dragFrame)dragFrame=requestAnimationFrame(()=>{dragFrame=0;if(active&&!disposed)draw()})}
+ listen('pointermove',e=>{
+   if(!press||press.id!==e.pointerId)return;
+   const dx=e.clientX-press.x,dy=e.clientY-press.y;
+   if(!press.drag){
+     if(e.pointerType==='touch'&&Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)*1.15){press=null;return}
+     if(Math.abs(dx)<6||e.pointerType==='touch'&&Math.abs(dx)<Math.abs(dy)*1.15)return;
+     press.drag=true;try{canvas.setPointerCapture?.(e.pointerId)}catch{}
+   }
+   yaw=clamp(press.yaw+dx*(e.pointerType==='touch'?.009:.007),-.74,.74);dragDraw()
+ });
  listen('pointercancel',e=>{if(press?.id===e.pointerId)press=null});
  listen('lostpointercapture',e=>{if(press?.id===e.pointerId)press=null});
  listen('pointerup',e=>{if(!press||press.id!==e.pointerId)return;const p=press;press=null;if(p.drag||Math.abs(e.clientY-p.y)>10||Math.abs(e.clientX-p.x)>10||!state)return;const r=canvas.getBoundingClientRect(),nx=((e.clientX-r.left)/r.width*2-1)*lastAspect/lastFit/Math.max(.5,Math.cos(yaw));const w=state.width/100,h=state.height/100,ny=(1-(e.clientY-r.top)/r.height*2)/lastFit;
  if(Math.abs(nx)>w/2+.035||Math.abs(ny)>h/2+.08)return;
  onSelect(clamp(Math.floor((nx+w/2)/w*state.sashes),0,state.sashes-1))});
- return {update,rotate,resetView(){yaw=-.34;pitch=0;draw()},draw,setActive(v){active=v;if(!v&&raf){cancelAnimationFrame(raf);raf=0}else if(v&&state&&!raf)tick()},dispose(){disposed=true;handlers.abort();if(raf)cancelAnimationFrame(raf);clean();gl.deleteProgram(program)},stats(){return {triangles,frameCount,modelMs,drawMs,lastRendered,yaw,screenPose:screenPose?.slice()||null,screenDraws,accessoryGeometry:{slopes:state?.slopes?3:0,locks:state?.lock?state.panes.filter(p=>p.mode!=='fixed').length:0},canvas:[canvas.width,canvas.height],poses:poses.map(x=>x.slice()),buffers:meshBuffers.length,glError:gl.getError()}}}
+ return {update,rotate,resetView(){yaw=-.34;pitch=0;draw()},draw,setActive(v){active=v;if(!v&&raf){cancelAnimationFrame(raf);raf=0}else if(v&&state&&!raf)tick()},dispose(){disposed=true;handlers.abort();if(dragFrame)cancelAnimationFrame(dragFrame);if(raf)cancelAnimationFrame(raf);clean();gl.deleteProgram(program)},stats(){return {triangles,frameCount,modelMs,drawMs,lastRendered,yaw,screenPose:screenPose?.slice()||null,screenDraws,accessoryGeometry:{slopes:state?.slopes?3:0,locks:state?.lock?state.panes.filter(p=>p.mode!=='fixed').length:0},canvas:[canvas.width,canvas.height],poses:poses.map(x=>x.slice()),buffers:meshBuffers.length,glError:gl.getError()}}}
 }
 window.OkoshkoWindow3D={create:Renderer};
 })();

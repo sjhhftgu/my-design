@@ -95,7 +95,7 @@ html[data-theme="dark"] .film-copy .gradient-text {color:#f47721}
 .film-caption span::before {content:"";width:25px;height:2px;background:#f47721}
 .film-caption strong {margin-top:22px;font-size:min(4.55vw,7.7vh,72px);line-height:1.02;font-weight:780;letter-spacing:-.054em;white-space:pre-line}
 .film-tools {
-  position:absolute;display:flex;align-items:center;left:0;right:0;bottom:calc(12px + var(--bar) * var(--intro,1));
+  position:absolute;display:flex;align-items:center;left:0;right:0;--p917-tools-bottom:12px;bottom:calc(12px + var(--bar) * var(--intro,1));
   height:44px;gap:22px;font-size:13px;font-weight:650;color:var(--film-secondary)
 }
 .film-guide {min-width:134px;display:flex;align-items:center;gap:10px}
@@ -165,7 +165,7 @@ body.show-film #backTop {display:none}
   .film-caption strong {font-size:min(8vw,4vh);margin-top:10px;white-space:normal}
   .film-caption span {font-size:10px}
   .film-caption span::before {width:16px}
-  .film-tools {bottom:calc(10px + var(--bar) * var(--intro,1));gap:14px;font-size:12px;padding-right:64px}
+  .film-tools {--p917-tools-bottom:10px;bottom:calc(10px + var(--bar) * var(--intro,1));gap:14px;font-size:12px;padding-right:64px}
   .film-guide {gap:6px;min-width:114px}
 }
 @media(max-width:680px) {
@@ -190,7 +190,7 @@ body.show-film #backTop {display:none}
   .film-copy .hero-badge {display:none}
   .film-copy h1 {font-size:min(10.4vw,5.6vh);margin-bottom:9px}
   .film-copy .hero-copy>p {font-size:13px;line-height:1.35;margin-bottom:12px}
-  .film-tools {bottom:calc(5px + var(--bar) * var(--intro,1))}
+  .film-tools {--p917-tools-bottom:5px;bottom:calc(5px + var(--bar) * var(--intro,1))}
 }
 @media(max-height:570px) {
   .topbar {display:none}
@@ -201,7 +201,7 @@ body.show-film #backTop {display:none}
   .film-copy .hero-copy>p {font-size:12px;line-height:1.32;margin-bottom:11px}
   .film-copy .hero-actions .btn {font-size:12px;min-height:38px;padding-block:6px}
   .film-copy .hero-actions .btn [data-icon] {display:none}
-  .film-tools {font-size:11px;height:36px;bottom:4px}
+  .film-tools {font-size:11px;height:36px;--p917-tools-bottom:4px;--p917-tools-shift:0px;bottom:4px}
   .film-caption strong {margin-top:10px}
   .film-guide svg {height:14px}
   .floating-actions {bottom:6px;right:9px}
@@ -265,5 +265,22 @@ body.show-film #backTop {display:none}
   font-weight: 100 900;
   font-display: swap;
   src: url(assets/fonts/inter-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range: U+0000-001F, U+007F-009F, U+00A1-00A8, U+00AA, U+00AC-00AF, U+00B1, U+00B3-00B6, U+00B8-00BA, U+00BC-00D6, U+00D8-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-2008, U+200A-2012, U+2015-2017, U+201A-201B, U+201E-2021, U+2023-2025, U+2027-206F, U+2122, U+2191, U+2215, U+FEFF, U+FFFD;
 }
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(assets/fonts/inter-latin-core-v1.woff2) format('woff2');
+  unicode-range: U+0020-007E, U+00A0, U+00A9, U+00AB, U+00B0, U+00B2, U+00B7, U+00BB, U+00D7, U+2009, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+20AC, U+2193, U+2212;
+}
+
+/* P9.10: opaque header while the studio animates, no backdrop readback. */
+body.show-film .header,html[data-theme="dark"] body.show-film .header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--film-bg);box-shadow:none}
+.film-art {transform-origin:0 0}
+body.show-film .film-art{will-change:transform}
+
+/* P9.17: exact same box geometry, compositor-only offset and scoped layout. */
+html.p917-layout .film-stage {contain:layout style}
+html.p917-layout .film-tools {bottom:var(--p917-tools-bottom,12px);transform:translateY(var(--p917-tools-shift,calc(0px - var(--bar) * var(--intro,1))))}

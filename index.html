@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ViHo3BgNKoK/Jmu21l1liipXMY5BuhZcp43NnGCmtiA=' 'sha256-Ld2iP2FI+iu1P5eOh1M/S3e1E+8yk0By93AljCxR5sA=' 'sha256-cBjho77DFixV5CDTdYEGSgskTAkR9DNkhKOrISOGZ58=' 'sha256-d7bcYMgXyptSimtfj7F2yQVEy+17WP7sd5O+JBQ+9yA=' 'sha256-VdT5l+GBYfs1DbMANhTT5OedcTs5QZ0/aDtZpqCxjEo=' 'sha256-IZ+4DJKa2U0uygXzllLVrYxMQuU6nZTcigaFdsbX7xE='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'self' blob:; frame-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JkUGmoVCH5gNz58RWKuiaHeRBHmGLj8C9OR5YMRlt7w=' 'sha256-Ld2iP2FI+iu1P5eOh1M/S3e1E+8yk0By93AljCxR5sA=' 'sha256-cBjho77DFixV5CDTdYEGSgskTAkR9DNkhKOrISOGZ58=' 'sha256-fNsNifH2/LUTItiOdtgP/+hZnndzY/aaS+x1ha+nxnU=' 'sha256-VdT5l+GBYfs1DbMANhTT5OedcTs5QZ0/aDtZpqCxjEo=' 'sha256-IZ+4DJKa2U0uygXzllLVrYxMQuU6nZTcigaFdsbX7xE='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; worker-src 'self'; media-src 'self' blob:; frame-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -17,14 +17,9 @@ const travel=()=>Math.round(Math.max(960,Math.round(window.visualViewport?.heigh
 root.style.setProperty('--reserve',still?'0px':travel()+'px');
 window.filmSetup={media,url,travel,rasters:/*P96_RASTERS*/{"light-h":[1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],"light-v":[810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810],"dark-h":[1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],"dark-v":[810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810,810]},frames:[1,6,11,16,21,26,31,36,41,46,51,56,61,66,71,76,81,86,91,96,98,101,106,111,114,116,121,124,126,131,132,134,136,141,144,146,151,156,161,166,171,176,181,186,191,196,201,206,211,216,221,226,231,236,241,246,251,256,261,266,271,276,281,286,291,296,301,306,311,316,321,326,331,336,337,341,346,351,356,361,366,371,376,381,386,391,396,401,406,411,416,421,426,431,436,441,444,446,451,454,456,461,464,466,469,471,474,476,479,481,484,486,491,494,496,500,501,506,509,511,515,516,518,520,521,523,526,528,531,533,536,538,541,543,546,548,551,553,556,558,561,563,566,568,571,573,576,581,585,600]};
 
-if(!still&&(matchMedia(media).matches||innerWidth<=1000||matchMedia('(pointer:coarse)').matches)){
- const tag=theme+'-'+(matchMedia(media).matches?'v':'h'),controller=new AbortController();
- const deadline=setTimeout(()=>controller.abort(),12000);
- const promise=fetch('frames/proxy-v1/'+tag+'-0.webp',{signal:controller.signal,cache:'force-cache',priority:'low'})
-   .then(r=>r.ok?r.blob():null).catch(()=>null).finally(()=>clearTimeout(deadline));
- window.filmSetup.firstProxy={tag,controller,promise};
-}
+window.filmSetup.hqVariant='cinema-dense-v1';window.filmSetup.retinaReady={"light-v":{"av1":"av01.0.09M.08","hevc":"hvc1.1.6.L123.90"},"dark-v":{"av1":"av01.0.09M.08","hevc":"hvc1.1.6.L123.90"}};
 })()</script>
+  <script src="hq-player.js?v=p917-final"></script>
   <meta name="theme-color" content="#f36b21">
   <meta name="color-scheme" content="light dark">
   <title>Окна, балконы и двери в Алчевске — ОКОШКО Народная Сеть</title>
@@ -531,23 +526,23 @@ if(!still&&(matchMedia(media).matches||innerWidth<=1000||matchMedia('(pointer:co
 }
   </script>
 
-  <link rel="stylesheet" href="original.css">
-  <link rel="stylesheet" href="cinema.css">
-  <link rel="stylesheet" href="configurator.css">
+  <link rel="stylesheet" href="startup.css?v=p917-layout">
+  
+  
 
   <script>
   /* Sync --app-vh to the real visible height (fixes Tilda iframe / mobile browser chrome) */
   (function () {
     var lastHeight = -1, viewportFrame = 0;
+    var layoutMode = !['control','optimized'].includes(new URLSearchParams(location.search).get('hq-main'));
+    if (layoutMode) document.documentElement.classList.add('p917-layout');
     function setAppVh() {
       viewportFrame = 0;
-      var h = window.innerHeight;
+      var h;
       try {
-        if (window.visualViewport && window.visualViewport.height) {
-          h = window.visualViewport.height;
-        }
+        if (window.visualViewport) h = window.visualViewport.height;
       } catch (e) {}
-      h = Math.round(h);
+      h = Math.round(h || window.innerHeight);
       if (h === lastHeight) return;
       lastHeight = h;
       document.documentElement.style.setProperty('--app-vh', h + 'px');
@@ -561,13 +556,14 @@ if(!still&&(matchMedia(media).matches||innerWidth<=1000||matchMedia('(pointer:co
     });
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', queueAppVh, {passive:true});
-      window.visualViewport.addEventListener('scroll', queueAppVh, {passive:true});
+      if (!layoutMode) window.visualViewport.addEventListener('scroll', queueAppVh, {passive:true});
     }
     // Re-run when fonts/layout settle
-    if (document.readyState === 'loading') {
+    if (!layoutMode && document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', setAppVh);
     }
-    window.addEventListener('load', setAppVh);
+    if (!layoutMode) window.addEventListener('load', setAppVh);
+    window.addEventListener('pageshow', queueAppVh, {passive:true});
   })();
   </script>
 
@@ -687,7 +683,7 @@ if(!still&&(matchMedia(media).matches||innerWidth<=1000||matchMedia('(pointer:co
       </div>
     </section>
 
-    <script src="cinema.js?v=p99"></script>
+    <script src="cinema.js?v=p917"></script>
     <section class="section" id="services" tabindex="-1">
       <div class="container">
         <div class="section-title reveal">
@@ -1019,12 +1015,7 @@ if(!still&&(matchMedia(media).matches||innerWidth<=1000||matchMedia('(pointer:co
                 <button class="choice color-choice" type="button" data-value="#3f4549" aria-label="Графит"><span style="background:#3f4549"></span></button>
               </div>
             </div>
-            <div class="config-group p9-dimensions">
-              <span class="config-label">Размеры <span class="p9-label-note">см</span></span>
-              <div class="p9-dimension-row"><label for="p9Width">Ширина</label><input id="widthRange" aria-label="Ширина окна, см" type="range" min="70" max="260" value="140"><input id="p9Width" aria-label="Точная ширина, см" type="number" inputmode="numeric" min="70" max="260" step="1" value="140"><span class="p9-sr" id="widthValue">140 см</span></div>
-              <div class="p9-dimension-row"><label for="p9Height">Высота</label><input id="heightRange" aria-label="Высота окна, см" type="range" min="70" max="220" value="130"><input id="p9Height" aria-label="Точная высота, см" type="number" inputmode="numeric" min="70" max="220" step="1" value="130"><span class="p9-sr" id="heightValue">130 см</span></div>
-              <small id="p9ShapeHint" class="p9-muted">Размеры предварительные — специалист подтвердит возможность.</small>
-            </div>
+            
             <details class="p9-details" id="p9Advanced">
               <summary><span><b>Стекло и комплектация</b><small id="p9AdvancedSummary">Подобрать со специалистом</small></span><i aria-hidden="true"></i></summary>
               <div class="p9-detail-body">
@@ -1067,10 +1058,17 @@ if(!still&&(matchMedia(media).matches||innerWidth<=1000||matchMedia('(pointer:co
               <canvas id="p9Canvas" aria-label="Трёхмерная визуализация конфигурации окна" role="img" hidden></canvas>
               <span class="p9-view-hint" id="p9ViewHint" aria-hidden="true">Нажмите на створку</span>
             </div>
+            <div class="config-group p9-dimensions p910-dimensions">
+              <span class="config-label">Размеры <span class="p9-label-note">см</span></span>
+              <div class="p9-dimension-row"><label for="p9Width">Ширина</label><input id="widthRange" aria-label="Ширина окна, см" type="range" min="70" max="260" value="140"><input id="p9Width" aria-label="Точная ширина, см" type="number" inputmode="numeric" min="70" max="260" step="1" value="140"><span class="p9-sr" id="widthValue">140 см</span></div>
+              <div class="p9-dimension-row"><label for="p9Height">Высота</label><input id="heightRange" aria-label="Высота окна, см" type="range" min="70" max="220" value="130"><input id="p9Height" aria-label="Точная высота, см" type="number" inputmode="numeric" min="70" max="220" step="1" value="130"><span class="p9-sr" id="heightValue">130 см</span></div>
+              <small id="p9ShapeHint" class="p9-muted">Размеры предварительные — специалист подтвердит возможность.</small>
+            </div>
             <div class="p9-preview-tools">
               <div class="p9-view-buttons" role="group" aria-label="Управление видом"><button type="button" class="p9-tool" id="p9RotateLeft" aria-label="Повернуть влево" disabled>↶</button><button type="button" class="p9-tool" id="p9ViewReset" aria-label="Исходный ракурс" disabled>◎</button><button type="button" class="p9-tool" id="p9RotateRight" aria-label="Повернуть вправо" disabled>↷</button></div>
               <div class="p9-view-buttons"><button type="button" class="p9-tool" id="p9DemoTurn" disabled>Поворот</button><button type="button" class="p9-tool" id="p9DemoTilt" disabled>Откид</button><button type="button" class="p9-tool p9-mode-toggle" id="p9ModeToggle" aria-controls="p9Canvas windowPreview" title="Показать интерактивную модель">3D-вид</button></div>
             </div>
+            
             <div class="preview-summary" aria-label="Выбранная конфигурация"><div><span class="p9-sr">Размер</span><strong id="summarySize">140 × 130 см</strong></div><div><span class="p9-sr">Створки</span><strong id="summarySashes">2</strong> <span>ств.</span></div><div><span class="p9-sr">Открывание</span><strong id="summaryOpening">Глухое</strong></div></div>
             <small class="p9-preview-note">Единый масштаб · параметры и стоимость уточним после замера.</small>
           </div>
@@ -1347,15 +1345,15 @@ if(!still&&(matchMedia(media).matches||innerWidth<=1000||matchMedia('(pointer:co
     </div>
   </div>
 
-  <script src="configurator-3d.js"></script>
-  <script src="configurator.js"></script>
-  <script src="original.js"></script>
+  <!-- 3D renderer loads on configurator entry. -->
+  <script defer src="configurator.js?v=p917"></script>
+  <script defer src="original.js?v=p912"></script>
   
-  <script src="controls.js"></script>
+  <script defer src="controls.js"></script>
 
 
 
-<script src="sections.js"></script>
+<script defer src="sections.js?v=p917"></script>
 
 </body>
 </html>

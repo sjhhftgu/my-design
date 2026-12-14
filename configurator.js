@@ -79,9 +79,12 @@ window.initOkoshkoConfigurator=function({requestService,showToast,prefersReduced
    a.push(`количество: ${s.qty} шт.`);
    return a.join(', ')
  }
+ const mainOptimized=new URLSearchParams(location.search).get('hq-main')!=='control';
+ let fallbackKey='';
  function fallback(){
    const w=state.width,h=state.height,ratio=w/h;
    const box=area.getBoundingClientRect();
+   if(mainOptimized){const key=JSON.stringify([state,selected,demo,box.width,box.height]);if(key===fallbackKey)return;fallbackKey=key}
    const maxW=Math.max(1,box.width-46),maxH=Math.max(1,box.height-40),scale=Math.min(maxW/290,maxH/248,2.1);
    preview.style.setProperty('--sashes',state.sashes);preview.style.setProperty('--frame',state.color);
    preview.style.setProperty('--p9-glass',state.glass==='matte'?'#d4e5e9':state.glass==='tinted'?'#6c909d':'#b6d6e5');
@@ -102,7 +105,7 @@ window.initOkoshkoConfigurator=function({requestService,showToast,prefersReduced
    setText('#widthValue',state.width+' см');setText('#heightValue',state.height+' см');
    setText('#summarySize',`${state.width} × ${state.height} см`);setText('#summarySashes',n);setText('#summaryOpening',quickNames[quickMode(state)]);
    setText('#previewLabel',n+(n===1?' створка':' створки'));setText('#p9ColorLabel',colors[state.color]);
-   setText('#p9PaneSummary',`${selected+1} · ${modes[s.mode]}`);setText('#p9ViewHint',state.screen?`Сетка: створка ${state.screen} · выбор створки`:`Створка ${selected+1} · нажмите для выбора`);canvas.setAttribute('aria-label',`${state.width} × ${state.height} см; ${state.sashes} ств.; ${quickNames[quickMode(state)]}; ${colors[state.color]}${state.screen?`; москитная сетка: створка ${state.screen}`:''}. Выбор створок доступен в настройках.`);
+   setText('#p9PaneSummary',`${selected+1} · ${modes[s.mode]}`);setText('#p9ViewHint',state.screen?`Сетка: створка ${state.screen} · нажмите для выбора`:`Створка ${selected+1} · свайп ↔ для поворота`);canvas.setAttribute('aria-label',`${state.width} × ${state.height} см; ${state.sashes} ств.; ${quickNames[quickMode(state)]}; ${colors[state.color]}${state.screen?`; москитная сетка: створка ${state.screen}`:''}. Выбор створок доступен в настройках.`);
    setText('#p9BlindPositionLabel',state.blindPosition+'%');setText('#p9BlindAngleLabel',state.blindAngle+'°');
    const screen=q('#p9Screen'),opts=[['0','Без сетки'],...state.panes.map((p,i)=>[String(i+1),`Створка ${i+1}`,p.mode==='fixed'])];
    const signature=JSON.stringify(opts);
@@ -143,13 +146,26 @@ window.initOkoshkoConfigurator=function({requestService,showToast,prefersReduced
  function readyMode(){
    failed=false;canvas.hidden=false;preview.hidden=true;area.dataset.mode='3d';status.textContent='Интерактивная модель';q('#p9RotateLeft').disabled=false;q('#p9RotateRight').disabled=false;q('#p9ViewReset').disabled=false;q('#p9ModeToggle').textContent='Схема';q('#p9ModeToggle').title='Показать облегчённую схему';renderer.setActive(visible);renderedRevision=-1;scheduleDraw();
  }
+ let rendererScriptPromise=null;
+ function ensureRenderer(){
+   if(window.OkoshkoWindow3D)return Promise.resolve();
+   if(rendererScriptPromise)return rendererScriptPromise;
+   rendererScriptPromise=new Promise((resolve,reject)=>{
+     const script=document.createElement('script');script.src='configurator-3d.js?v=p910';script.async=true;
+     let done=false;const finish=error=>{if(done)return;done=true;clearTimeout(timer);script.onload=null;script.onerror=null;
+       if(error){script.remove();rendererScriptPromise=null;reject(error)}else resolve()};
+     const timer=setTimeout(()=>finish(Error('renderer load timeout')),9000);
+     script.onload=()=>finish(window.OkoshkoWindow3D?null:Error('renderer unavailable'));
+     script.onerror=()=>finish(Error('renderer script failed'));document.head.appendChild(script)
+   });return rendererScriptPromise
+ }
  async function load3D(force=false){
    if(loading||!visible&&!force||viewMode==='scheme')return;
    if(renderer){readyMode();return}
    loading=true;failed=false;status.textContent='Загрузка 3D-модели…';q('#p9ModeToggle').disabled=true;
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
    try{
-     const r=await fetch('assets/configurator/window-mesh.json',{signal:controller.signal,cache:'force-cache'});if(!r.ok)throw Error('mesh HTTP '+r.status);
+     const [r]=await Promise.all([fetch('assets/configurator/window-mesh.json',{signal:controller.signal,cache:'force-cache'}),ensureRenderer()]);if(!r.ok)throw Error('mesh HTTP '+r.status);
      // Bound network data before JSON parsing, including chunked responses.
      const limit=2*1024*1024,declared=Number(r.headers.get('content-length')||0);if(declared>limit)throw Error('Mesh too large');
      let data;
@@ -158,7 +174,7 @@ window.initOkoshkoConfigurator=function({requestService,showToast,prefersReduced
      renderer=window.OkoshkoWindow3D.create(canvas,data,selectPane);
      if(viewMode!=='scheme')readyMode();else fallbackMode('Схематичный вид');
    }catch(e){fallbackMode('Облегчённая схема · 3D недоступно',true)}
-   finally{clearTimeout(timer);loading=false;q('#p9ModeToggle').disabled=false}
+   finally{clearTimeout(timer);controller.abort();loading=false;q('#p9ModeToggle').disabled=false}
  }
  function toggleMode(){
    if(area.dataset.mode==='3d'){viewMode='scheme';fallbackMode('Схематичный вид')}
@@ -289,7 +305,7 @@ window.initOkoshkoConfigurator=function({requestService,showToast,prefersReduced
    try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(text);showToast('Комплектация скопирована')}
    catch{showToast('Не удалось скопировать. Текст доступен в заявке.')}
  });
- function active(v){if(v===visible)return;visible=v;if(renderer){renderer.setActive(v&&viewMode!=='scheme');if(v){renderedRevision=-1;scheduleDraw()}}else if(v&&!failed){if(navigator.connection?.saveData||/^(slow-)?2g$/.test(navigator.connection?.effectiveType||'')){viewMode='scheme';fallbackMode('Лёгкая схема · 3D по желанию')}else load3D()}}
+ function active(v){if(v===visible)return;visible=v;if(v)window.okoshko?.releaseOutside();if(renderer){renderer.setActive(v&&viewMode!=='scheme');if(v){renderedRevision=-1;scheduleDraw()}}else if(v&&!failed){if(navigator.connection?.saveData||/^(slow-)?2g$/.test(navigator.connection?.effectiveType||'')){viewMode='scheme';fallbackMode('Лёгкая схема · 3D по желанию')}else load3D()}}
  if(window.IntersectionObserver){const obs=new IntersectionObserver(es=>{for(const e of es)if(e.target===area)active(e.isIntersecting)}, {rootMargin:'120px 0px'});obs.observe(area)}
  else{const check=()=>{const r=area.getBoundingClientRect();active(r.bottom>-120&&r.top<innerHeight+120)};addEventListener('scroll',check,{passive:true});addEventListener('resize',check);check()}
  if(window.ResizeObserver){new ResizeObserver(()=>{fallback();scheduleDraw()}).observe(area)}else addEventListener('resize',()=>{fallback();scheduleDraw()},{passive:true});
@@ -300,10 +316,10 @@ window.initOkoshkoConfigurator=function({requestService,showToast,prefersReduced
  document.addEventListener('visibilitychange',()=>{renderer?.setActive(!document.hidden&&visible&&viewMode!=='scheme')});
  // Avoid sticky controls covering the independent floating contact buttons.
  function syncSticky(){
-   scrollFrame=0;const r=root.getBoundingClientRect(),enabled=innerWidth<=760&&innerHeight>=500&&innerHeight>innerWidth&&r.top<innerHeight*.7&&r.bottom>innerHeight*.5;
-   document.body.classList.toggle('p9-in-config',enabled)
- }
- addEventListener('scroll',()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(syncSticky)},{passive:true});addEventListener('resize',syncSticky);
+    scrollFrame=0;if(window.okoshko?.heroVisible()){document.body.classList.remove('p9-in-config','p912-config-landscape');return}const r=root.getBoundingClientRect(),inConfig=r.top<innerHeight*.7&&r.bottom>innerHeight*.5,enabled=innerWidth<=760&&innerHeight>=500&&innerHeight>innerWidth&&inConfig;
+    document.body.classList.toggle('p9-in-config',enabled);document.body.classList.toggle('p912-config-landscape',inConfig&&innerWidth<=1000&&innerHeight<=520&&innerWidth>innerHeight)
+  }
+ addEventListener('scroll',()=>{if(!scrollFrame&&(!window.okoshko?.heroVisible()||document.body.classList.contains('p9-in-config')||document.body.classList.contains('p912-config-landscape')))scrollFrame=requestAnimationFrame(syncSticky)},{passive:true});addEventListener('resize',syncSticky);
  root.addEventListener('focusin',e=>{
    if(!e.target.matches('input,select,button,summary')||!e.target.closest('.config-panel')||innerWidth>760||innerHeight<700||innerWidth>innerHeight)return;
    const pr=q('.preview-panel').getBoundingClientRect(),r=e.target.getBoundingClientRect(),header=document.querySelector('#header').getBoundingClientRect().bottom;
