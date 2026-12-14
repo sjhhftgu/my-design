@@ -246,10 +246,11 @@ window.initOkoshkoConfigurator=function({requestService,showToast,prefersReduced
    if(refreshCart()){showToast('Список окон изменился в другой вкладке. Проверьте его и повторите действие.');return}
    commitPending();const first=cart.length===0&&!requestDetails.value.trim();
    if(state.width/state.sashes<20){showToast('Уточните ширину: створки слишком узкие для предварительной схемы');return}
+   const editingExisting=editIndex>=0;
    if(editIndex>=0){cart[editIndex]=clone(state);editIndex=-1}
    else if(cart.length>=12){showToast('До 12 конфигураций в одной заявке');return}
    else cart.push(clone(state));
-   saveCart(first);render();showToast(storageAvailable?'Окно добавлено в заявку — можно собрать ещё':'Окно добавлено. Хранилище недоступно: сохраните заявку до закрытия вкладки.')
+   saveCart(first);render();window.okoshkoGoal?.(editingExisting?'window_edited':'window_added');showToast(storageAvailable?'Окно добавлено в заявку — можно собрать ещё':'Окно добавлено. Хранилище недоступно: сохраните заявку до закрытия вкладки.')
  }
  function goRequest(){
    refreshCart();if(!cart.length)return;syncRequest();focusDestination('request',true)

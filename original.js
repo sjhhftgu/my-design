@@ -408,6 +408,7 @@
       requestText.textContent = text;
       setEmailLinks(text);
       requestResult.classList.add('visible');requestResult.inert=false;requestResult.setAttribute('aria-hidden','false');
+      window.okoshkoGoal?.('request_prepared');
       requestResult.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'nearest' });
       setSendPicker(false);
     });
@@ -416,6 +417,7 @@
       document.getElementById(id).addEventListener('click', async e => {
         if (!currentRequest()) { e.preventDefault(); return; }
         const text = requestText.textContent;
+        window.okoshkoGoal?.('request_channel_open');
         // Close before awaiting clipboard; an older completion must not close a
         // later picker or move the user back to an obsolete form.
         setSendPicker(false);
@@ -429,6 +431,7 @@
     ['emailTm','emailMebel','emailLeningrad'].forEach((id) => {
       document.getElementById(id).addEventListener('click', e => {
         if (!currentRequest()) { e.preventDefault(); return; }
+        if(e.currentTarget.dataset.longRequest!=='true')window.okoshkoGoal?.('request_channel_open');
         if(e.currentTarget.dataset.longRequest==='true'){
           e.preventDefault();emailLongHelp.hidden=false;emailLongOpen.href=e.currentTarget.href;emailLongOpen.hidden=false;
           emailLongOpen.focus({preventScroll:true});
@@ -437,7 +440,7 @@
         setSendPicker(false);
       });
     });
-    emailLongOpen.addEventListener('click',e=>{if(!currentRequest()||emailLongOpen.hidden)e.preventDefault()});
+    emailLongOpen.addEventListener('click',e=>{if(!currentRequest()||emailLongOpen.hidden)e.preventDefault();else window.okoshkoGoal?.('request_channel_open')});
     document.getElementById('downloadRequest').addEventListener('click',()=>{
       if(!currentRequest())return;
       try {
@@ -454,6 +457,7 @@
       const stillCurrent=()=>context()&&requestText.textContent===text;
       const copied = await copyText(text,stillCurrent);
       if(!stillCurrent())return;
+      if (copied) window.okoshkoGoal?.('request_copied');
       if (!copied) selectRequestText();
       showToast(copied ? 'Текст заявки скопирован' : 'Копирование заблокировано. Скопируйте выделенный текст вручную.');
     });
