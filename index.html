@@ -579,6 +579,71 @@ window.filmSetup.hqVariant='cinema-dense-v1';window.filmSetup.retinaReady={"ligh
   
   <script>window.__OKOSHKO_MOTION_V3__ = true; document.documentElement.classList.add('motion-v3');</script>
 
+<style id="quote-compact-css">
+#advisor .oq-card{
+ --q-paper:#fffdf9;--q-ink:#2d2119;--q-muted:#67564b;--q-soft:#fbf2e7;--q-line:#e2cfc0;--q-border:#ac8c75;--q-input:#fff;--q-hot:#b54409;--q-hot-hover:#923704;--q-phone:#733710;
+ position:relative;max-width:57rem;margin:0 auto;padding:clamp(1rem,3.8vw,2.4rem);border:1px solid var(--q-line);border-radius:clamp(16px,3vw,26px);background:var(--q-paper);color:var(--q-ink);box-shadow:0 12px 35px #58301313;font-family:inherit;
+}
+:root[data-theme=dark] #advisor .oq-card{
+ --q-paper:#241a15;--q-ink:#fff5e9;--q-muted:#cdb6a5;--q-soft:#35271f;--q-line:#594235;--q-border:#8b6a58;--q-input:#2c211a;--q-hot:#ffb987;--q-hot-hover:#ffcead;--q-phone:#ffd4b5;color-scheme:dark;
+}
+#advisor .oq-head{position:relative;padding:0 0 1rem;margin:0 0 1rem;border-bottom:1px solid var(--q-line)}
+#advisor .oq-head h2{color:var(--q-ink);margin:.35rem 0 .45rem;font-size:clamp(1.8rem,4vw,2.8rem);letter-spacing:-.043em;line-height:1.04}
+#advisor .oq-head p,#advisor .oq-note{max-width:49ch;margin:0;color:var(--q-muted);line-height:1.45}
+#advisor .oq-head .eyebrow{font-size:.76rem;letter-spacing:.085em;color:var(--q-phone)}
+#advisor .oq-mark{position:absolute;right:0;top:0;width:58px;height:58px;display:grid;place-items:center;border:1px solid var(--q-line);border-radius:16px;background:var(--q-soft);color:var(--q-phone)}
+#advisor .oq-mark svg{width:30px;height:30px}
+#advisor .oq-fields{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px}
+#advisor .oq-card label{min-width:0;font-weight:650;font-size:.92rem;color:var(--q-ink)}
+#advisor .oq-fields label,#advisor .oq-number,#advisor .oq-advice label{display:grid;gap:7px}
+#advisor .oq-card :is(input:not([type=checkbox]),select,textarea){
+ min-height:46px;width:100%;min-width:0;margin:0;padding:9px 11px;border:1px solid var(--q-border);border-radius:11px;background:var(--q-input);color:var(--q-ink);font:inherit;font-size:16px;box-sizing:border-box
+}
+#advisor .oq-card input::placeholder{color:var(--q-muted);opacity:1;font-weight:400}
+#advisor .oq-card input:disabled{background:var(--q-soft);opacity:.66}
+#advisor .oq-card input[type=checkbox]{accent-color:var(--q-hot);width:1.1rem;height:1.1rem;margin:0}
+#advisor .oq-meta,#advisor .oq-actions,#advisor .oq-work{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+#advisor .oq-meta{min-height:44px;justify-content:space-between;margin:1px 0 7px}
+#advisor .oq-meta label,#advisor .oq-work label{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+#advisor .oq-meta output{font-size:.88rem;color:var(--q-muted)}
+#advisor .oq-meta output:empty{display:none}
+#advisor .oq-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px}
+#advisor .oq-options details{min-width:0;border:1px solid var(--q-line);border-radius:12px;background:var(--q-soft);overflow:hidden}
+#advisor .oq-options summary{display:flex;list-style:none;align-items:center;justify-content:space-between;gap:7px;min-height:44px;padding:7px 12px;font-size:.93rem;font-weight:650;cursor:pointer}
+#advisor .oq-options summary::-webkit-details-marker{display:none}
+#advisor .oq-options summary::after{content:'';flex:0 0 7px;height:7px;border-right:2px solid var(--q-muted);border-bottom:2px solid var(--q-muted);transform:rotate(45deg);margin:0 3px 4px 0}
+#advisor .oq-options details[open] summary::after{transform:rotate(225deg);margin-bottom:0}
+#advisor .oq-options details[open] summary{border-bottom:1px solid var(--q-line)}
+#advisor .oq-fold{display:grid;gap:8px;padding:12px}
+#advisor .oq-number{max-width:11rem}
+#advisor .oq-advice{grid-template-columns:repeat(2,minmax(0,1fr))}
+#advisor .oq-advice p{grid-column:1/-1;margin:0;color:var(--q-muted)}
+#advisor .oq-front-actions{padding-top:16px;margin-top:16px;border-top:1px solid var(--q-line)}
+#advisor .oq-card .oq-action{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:49px;max-width:100%;margin:0;padding:10px 15px;border-radius:12px;font:inherit;font-weight:750;line-height:1.2;text-align:center;text-decoration:none;box-shadow:none;transform:none;transition:background-color .15s ease,border-color .15s ease}
+#advisor .oq-action svg{width:19px;height:19px;flex:none}
+#advisor .oq-card #quoteMax{flex:0 1 232px;background:var(--q-hot);color:#fff;border:1px solid var(--q-hot)}
+:root[data-theme=dark] #advisor .oq-card #quoteMax{color:#321706}
+#advisor .oq-card #quoteMax:hover{background:var(--q-hot-hover);border-color:var(--q-hot-hover)}
+#advisor .oq-card #quotePhone,#advisor .oq-card #quoteCopy{background:var(--q-soft);color:var(--q-phone);border:1px solid var(--q-line)}
+#advisor .oq-card :is(button,a,summary,input,select,textarea):focus-visible{outline:2px solid var(--q-hot);outline-offset:3px}
+#advisor .oq-note{margin-top:8px;font-size:.87rem}
+#advisor .oq-full{display:inline-flex;align-items:center;min-height:44px;padding:4px 0;color:var(--q-phone);font-size:.88rem;text-decoration:underline;text-underline-offset:3px}
+#advisor #quoteStatus{margin:.65rem 0;color:var(--q-ink)}
+#advisor #quoteDraftBlock{padding:12px;border:1px solid var(--q-line);border-radius:12px;margin:10px 0;background:var(--q-soft)}
+#advisor #quoteDraft{margin:6px 0;resize:vertical;font-weight:400}
+#advisor [hidden]{display:none!important}
+@media(max-width:620px){
+ #advisor .oq-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #advisor .oq-type{grid-column:1/-1}
+ #advisor .oq-mark{display:none}
+ #advisor :is(.oq-options,.oq-advice){grid-template-columns:minmax(0,1fr)}
+ #advisor .oq-card #quoteMax{flex:1 1 160px;white-space:nowrap}
+ #advisor .oq-card #quotePhone{flex:0 0 auto;white-space:nowrap}
+ #advisor .oq-card .oq-action{padding:10px 11px;font-size:.94rem}
+}
+@media(max-width:360px){#advisor .oq-card .oq-front-actions .oq-action{flex:1 1 100%!important}}
+@media(prefers-reduced-motion:reduce){#advisor .oq-card .oq-action{transition:none}}
+</style>
 </head>
 <body>
 
@@ -1084,74 +1149,43 @@ window.filmSetup.hqVariant='cinema-dense-v1';window.filmSetup.retinaReady={"ligh
       </div>
     </section>
 
-    <section class="section section-soft" id="advisor" tabindex="-1">
-      <div class="container">
-        <div class="section-title reveal">
-          <span class="eyebrow">Помощь с выбором</span>
-          <h2>Подбор решения <span class="gradient-text">по задаче</span></h2>
-          <p class="lead">Выберите тип объекта и главный приоритет. Сайт подскажет, что стоит обсудить со специалистом перед замером.</p>
-        </div>
-
-        <div class="smart-layout">
-          <div class="smart-card reveal">
-            <span class="eyebrow">Шаг 1</span>
-            <h3>Где планируются работы?</h3>
-            <p>Выбор влияет на приоритеты по теплу, шуму, защите и внешнему виду.</p>
-            <div class="smart-group">
-              <strong>Тип объекта</strong>
-              <div class="smart-options" id="objectOptions">
-                <button class="smart-option active" type="button" data-value="flat">Квартира</button>
-                <button class="smart-option" type="button" data-value="house">Частный дом</button>
-                <button class="smart-option" type="button" data-value="office">Офис</button>
-                <button class="smart-option" type="button" data-value="shop">Магазин</button>
-              </div>
-            </div>
-            <div class="smart-group">
-              <strong>Главная задача</strong>
-              <div class="smart-options" id="goalOptions">
-                <button class="smart-option active" type="button" data-value="warm">Сохранить тепло</button>
-                <button class="smart-option" type="button" data-value="quiet">Уменьшить шум</button>
-                <button class="smart-option" type="button" data-value="safe">Повысить защиту</button>
-                <button class="smart-option" type="button" data-value="design">Обновить интерьер</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="smart-result reveal" id="smartResult">
-            <div class="smart-result-top"><span class="eyebrow">Рекомендация</span><span class="smart-result-badge" id="smartBadge">Для квартиры</span></div>
-            <h3 id="smartTitle">Тёплая оконная система</h3>
-            <p id="smartDescription">Сначала проверь состояние проёмов, уплотнителей и откосов. После замера специалист подберёт конфигурацию под помещение.</p>
-            <ul class="smart-list" id="smartList"></ul>
-            <button class="btn btn-primary" id="addAdviceToRequest" type="button">Добавить рекомендацию в заявку</button>
-          </div>
-        </div>
-
-        <div class="scope-card reveal">
-          <div class="scope-head">
-            <div><span class="eyebrow">Параметры работ</span><h3>Размеры и объём</h3></div>
-            <p>Калькулятор считает площадь и формирует техническое описание. Итоговую стоимость уточняет специалист после замера.</p>
-          </div>
-          <div class="scope-grid">
-            <div class="scope-field"><label for="scopeType">Тип конструкции</label><select id="scopeType"><option value="Окно">Окно</option><option value="Балконный блок">Балконный блок</option><option value="Межкомнатная дверь">Межкомнатная дверь</option><option value="Входная дверь">Входная дверь</option><option value="Роллета">Роллета</option><option value="Ворота">Ворота</option></select></div>
-            <div class="scope-field"><label for="scopeWidth">Ширина, см</label><input id="scopeWidth" type="number" min="30" max="1000" value="140"></div>
-            <div class="scope-field"><label for="scopeHeight">Высота, см</label><input id="scopeHeight" type="number" min="30" max="1000" value="130"></div>
-            <div class="scope-field"><label for="scopeQty">Количество</label><input id="scopeQty" type="number" min="1" max="50" value="1"></div>
-          </div>
-          <div class="scope-toggles">
-            <button class="scope-toggle active" type="button" data-scope-option="Монтаж">Нужен монтаж</button>
-            <button class="scope-toggle" type="button" data-scope-option="Демонтаж">Нужен демонтаж</button>
-            <button class="scope-toggle" type="button" data-scope-option="Отделка откосов">Отделка откосов</button>
-            <button class="scope-toggle" type="button" data-scope-option="Вывоз старой конструкции">Вывоз старой конструкции</button>
-          </div>
-          <div class="scope-result">
-            <div><span>Площадь одной конструкции</span><strong id="scopeAreaOne">1,82 м²</strong></div>
-            <div><span>Общая площадь</span><strong id="scopeAreaTotal">1,82 м²</strong></div>
-            <div><span>Сложность заявки</span><strong id="scopeComplexity">Стандартная</strong></div>
-          </div>
-          <div class="scope-actions"><button class="btn btn-primary" id="addScopeToRequest" type="button">Добавить расчёт в заявку</button><button class="btn btn-secondary" id="resetScope" type="button">Сбросить</button></div>
-        </div>
+    <section class="section" id="advisor" tabindex="-1">
+  <div class="container">
+    <div class="oq-card" id="quickQuote">
+      <header class="oq-head"><span class="oq-mark" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="24" height="22" rx="3"/><path d="M16 5v22M4 16h24"/></svg></span><span class="eyebrow">Расчёт и консультация</span>
+      <h2>Узнать цену</h2><p>Размеры можно указать примерно или пропустить. Точную цену уточнит специалист.</p></header>
+      <div class="oq-fields">
+        <label class="oq-type">Что нужно<select id="quoteType"><option>Окно</option><option>Балконный блок</option><option>Межкомнатная дверь</option><option>Входная дверь</option><option>Роллета</option><option>Ворота</option><option>Другое</option></select></label>
+        <label>Ширина, см<input type="number" id="quoteWidth" inputmode="numeric" min="30" max="1000" placeholder="140"></label>
+        <label>Высота, см<input type="number" id="quoteHeight" inputmode="numeric" min="30" max="1000" placeholder="130"></label>
       </div>
-    </section>
+      <div class="oq-meta"><label><input id="quoteNoSize" type="checkbox"> Не знаю размеры</label><output id="quoteArea" aria-live="polite"></output></div>
+      <div class="oq-options">
+        <details id="quoteExtras"><summary>Количество и допработы</summary><div class="oq-fold">
+          <label class="oq-number">Количество<input type="number" id="quoteQty" inputmode="numeric" min="1" max="50" value="1"></label>
+          <div class="oq-work"><label><input type="checkbox" id="quoteInstall" data-work="монтаж"> Монтаж</label><label><input type="checkbox" data-work="демонтаж"> Демонтаж</label><label><input type="checkbox" data-work="отделка откосов"> Откосы</label><label><input type="checkbox" data-work="вывоз старой конструкции"> Вывоз старого окна</label></div>
+        </div></details>
+        <details id="quoteAdvice"><summary>Помочь с выбором</summary><div class="oq-fold oq-advice">
+          <label>Где планируются работы?<select id="quoteObject"><option value="">Не выбрано</option><option>Квартира</option><option>Частный дом</option><option>Офис</option><option>Магазин</option></select></label>
+          <label>Что важнее?<select id="quoteGoal"><option value="">Не выбрано</option><option value="warm">Сохранить тепло</option><option value="quiet">Уменьшить шум</option><option value="safe">Повысить защиту</option><option value="design">Обновить интерьер</option></select></label>
+          <p id="quoteAdviceText" hidden></p>
+        </div></details>
+      </div>
+      <div class="oq-actions oq-front-actions">
+        <button id="quoteMax" type="button" class="oq-action" data-destination="https://max.ru/join/7fezXyra6lZKvQiDN8CGrhbRvJcOzuJiDdSAWencZD8" aria-label="Спросить цену в MAX"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2 1.1-4.1A7.5 7.5 0 0 1 12.5 4 7.5 7.5 0 0 1 20 11.5Z"/><path d="M9 11.5h7"/></svg><span>Спросить в MAX</span></button>
+        <a id="quotePhone" class="oq-action" href="tel:+79591024220"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 3.8 4.8 5a2 2 0 0 0-.9 2.2 16.4 16.4 0 0 0 12.9 12.9 2 2 0 0 0 2.2-.9l1.2-2.4a1.2 1.2 0 0 0-.5-1.6l-3-1.4a1.2 1.2 0 0 0-1.4.3L14 15.6a11.2 11.2 0 0 1-5.6-5.6l1.5-1.3a1.2 1.2 0 0 0 .3-1.4l-1.4-3a1.2 1.2 0 0 0-1.6-.5Z"/></svg><span>Позвонить</span></a>
+      </div>
+      <p class="oq-note">Подготовим текст. Отправишь его сам.</p>
+      <p id="quoteStatus" role="status" hidden></p>
+      <div id="quoteDraftBlock" hidden>
+        <label for="quoteDraft">Готовый текст сообщения</label><textarea id="quoteDraft" rows="4" readonly></textarea>
+        <div class="oq-actions"><button type="button" id="quoteCopy" class="oq-action">Копировать текст</button><a id="quoteManualMax" href="https://max.ru/join/7fezXyra6lZKvQiDN8CGrhbRvJcOzuJiDdSAWencZD8" target="_blank" rel="noopener noreferrer">Открыть MAX</a></div>
+      </div>
+      <a class="oq-full" href="#request">Подробная заявка</a>
+    </div>
+  </div>
+</section>
+
 
     <section class="section" id="request" tabindex="-1">
       <div class="container request-grid">
@@ -1388,5 +1422,6 @@ window.filmSetup.hqVariant='cinema-dense-v1';window.filmSetup.retinaReady={"ligh
 
 <script defer src="sections.js?v=p917"></script>
 
+<script defer src="quote-compact.js?v=2"></script>
 </body>
 </html>
